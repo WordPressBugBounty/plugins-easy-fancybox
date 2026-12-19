@@ -73,7 +73,12 @@
 
 		_abort();
 
-		selectedOpts = $.extend({}, $.fn.fancybox.defaults, (typeof $(obj).data('fancybox') == 'undefined' ? selectedOpts : $(obj).data('fancybox')));
+		// Only use options stored by .fancybox() / $.fancybox(). For DOM elements, $.data() reads
+		// jQuery's internal store only, never the author-controlled data-fancybox HTML attribute
+		// (which $(el).data() falls back to for unbound gallery siblings sharing the same rel).
+		var objOpts = (obj && obj.nodeType) ? $.data(obj, 'fancybox') : $(obj).data('fancybox');
+
+		selectedOpts = $.extend({}, $.fn.fancybox.defaults, (typeof objOpts == 'undefined' ? selectedOpts : objOpts));
 
 		if ( document.documentElement.clientWidth < selectedOpts.minViewportWidth ) {
 			busy = false;
@@ -195,7 +200,7 @@
 
 		switch (type) {
 			case 'html' :
-				tmp.html( selectedOpts.content );
+				tmp.html( typeof selectedOpts.content === 'string' ? DOMPurify.sanitize(selectedOpts.content) : selectedOpts.content );
 				_process_inline();
 			break;
 
